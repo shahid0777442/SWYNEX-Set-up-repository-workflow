@@ -3,6 +3,24 @@
 Repository workflow and protected release path (simulated practice case)
 All data is synthetic. No credentials, real accounts or production systems are used.
 
+## Workflow diagram
+![Workflow diagram](docs/workflow.svg)
+
+Files: `docs/workflow.svg` (vector), `docs/workflow.png` (image copy), `docs/workflow.mmd` (Mermaid source, renders on GitHub):
+
+```mermaid
+flowchart LR
+  F[feature/* branch] -->|PR + CI validate-data + 1 review| D[develop]
+  D -->|cut release| R[release/x.y]
+  R -->|PR + required check + CODEOWNERS approval| M[main PROTECTED]
+  M -->|annotated tag| T[vX.Y.Z]
+  H[hotfix/*] -->|PR to main and develop| M
+  X[direct push / force push / delete] -.->|REJECTED| M
+  subgraph Original-to-output
+    I[data/practice-data.csv] --> V[validate_data.py] --> O[output/validated-data.csv + release-manifest.json]
+  end
+```
+
 ## Tools
 git, python3 (standard library only), bash, Mermaid/SVG for the diagram. No credentials, no network access needed.
 
