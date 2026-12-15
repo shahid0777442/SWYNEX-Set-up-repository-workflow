@@ -1,0 +1,65 @@
+
+### SETUP: bare origin with protection hook + working clone
+git: this sandbox ignores a repository's hooks and most of its settings, because they can run programs.
+
+### T01 NORMAL: validate original practice-data.csv -> output
+$ python3 scripts/validate_data.py data/practice-data.csv --out output/validated-data.csv
+VALID: 24 rows checked, 0 errors
+exit=0
+$ cat output/release-manifest.json
+{
+  "source": "practice-data.csv",
+  "rows": 24,
+  "sha256_of_input": "355074ed67dbac320ee1608834d1d57f21ea0744fcce98f3858bbaa3af6535b5"
+}
+### T02 EMPTY INPUT: header-only CSV
+$ python3 scripts/validate_data.py /tmp/empty.csv
+INVALID (1 error(s))
+  - no data rows (empty input)
+exit=1
+
+### T03 CONSTRAINT VIOLATION: bad stage, negative duration, duplicate id
+$ python3 scripts/validate_data.py /tmp/bad.csv
+INVALID (3 error(s))
+  - line 2: bad stage 'teleported'
+  - line 2: duration_seconds must be a non-negative integer, got '-5'
+  - line 3: duplicate run_id RUN-0001
+exit=1
+
+### T04 PROTECTION: direct commit pushed to main must be REJECTED
+$ bash /home/claude/proj/scripts/guarded_push.sh /tmp/tmp.vf8o8G4ww4/origin.git main
+PROTECTED: main accepts only merge commits (PR from release/*). Direct commits rejected.
+remote: ! [remote rejected] main (protected branch hook declined)
+push exit=1
+
+### T05 PROTECTION: force-push / delete of main must be REJECTED
+$ bash /home/claude/proj/scripts/guarded_push.sh /tmp/tmp.vf8o8G4ww4/origin.git :main
+PROTECTED: deleting main is forbidden
+remote: ! [remote rejected] main (protected branch hook declined)
+delete exit=1
+
+### T06 HAPPY PATH: feature -> develop -> release/1.0 -> main (+ tag)
+$ bash /home/claude/proj/scripts/guarded_push.sh /tmp/tmp.vf8o8G4ww4/origin.git main
+OK: release merge accepted on main
+git: this sandbox ignores a repository's hooks and most of its settings, because they can run programs.
+pushed main
+push exit=0
+$ git push origin v1.0.0
+git: this sandbox ignores a repository's hooks and most of its settings, because they can run programs.
+To /tmp/tmp.vf8o8G4ww4/origin.git
+ * [new tag]         v1.0.0 -> v1.0.0
+$ git log --graph --oneline --all
+*   69283a2 Merge PR #2: release/1.0 into main
+|\  
+| * b839c1e Merge PR #1: feature/add-readme-note into develop
+|/| 
+| * 3755452 docs: add notes
+|/  
+* 7b026e5 chore: bootstrap repo
+
+### T07 PROTECTION: release with invalid data must be BLOCKED (required check fails)
+$ bash /home/claude/proj/scripts/guarded_push.sh /tmp/tmp.vf8o8G4ww4/origin.git main
+PROTECTED: required check 'validate-data' failed on release content
+remote: ! [remote rejected] main (protected branch hook declined)
+push exit=1
+Sandbox: /tmp/tmp.vf8o8G4ww4 (temporary, safe to delete)

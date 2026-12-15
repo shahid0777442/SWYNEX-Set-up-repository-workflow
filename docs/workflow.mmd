@@ -1,0 +1,10 @@
+flowchart LR
+  F[feature/* branch] -->|PR + CI validate-data + 1 review| D[develop]
+  D -->|cut release| R[release/x.y]
+  R -->|PR + required check + CODEOWNERS approval| M[main PROTECTED]
+  M -->|annotated tag| T[vX.Y.Z]
+  H[hotfix/*] -->|PR to main and develop| M
+  X[direct push / force push / delete] -.->|REJECTED| M
+  subgraph Original-to-output
+    I[data/practice-data.csv] --> V[validate_data.py] --> O[output/validated-data.csv + release-manifest.json]
+  end

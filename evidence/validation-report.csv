@@ -1,0 +1,8 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,Normal input (original practice-data.csv),VALID with 24 rows; output + manifest written,VALID: 24 rows checked; 0 errors; manifest sha256 355074ed...35b5,PASS,evidence/demo-log.txt (T01)
+T02,Missing or empty input (header-only CSV),Rejected with exit code 1,INVALID: no data rows (empty input); exit=1,PASS,evidence/demo-log.txt (T02)
+T03,Constraint violation (bad stage; negative duration; duplicate id),Rejected listing each error,3 errors reported (stage 'teleported'; duration -5; duplicate RUN-0001); exit=1,PASS,evidence/demo-log.txt (T03)
+T04,Direct commit pushed to protected main,Push rejected,PROTECTED: main accepts only merge commits; push exit=1,PASS,evidence/demo-log.txt (T04)
+T05,Delete main,Rejected,PROTECTED: deleting main is forbidden; exit=1,PASS,evidence/demo-log.txt (T05)
+T06,Happy path feature>develop>release/1.0>main + tag v1.0.0,Accepted; history shows merge commits,OK: release merge accepted; tag pushed; graph shows PR#1 and PR#2 merges,PASS,evidence/demo-log.txt (T06)
+T07,Release containing invalid data merged into main,Blocked by required check,PROTECTED: required check 'validate-data' failed; push exit=1,PASS,evidence/demo-log.txt (T07)

@@ -1,0 +1,23 @@
+#!/bin/bash
+# Server-side protection for the bare 'origin' repo. Args: refname old new
+ref="$1"; old="$2"; new="$3"; Z=0000000000000000000000000000000000000000
+case "$ref" in
+  refs/heads/main)
+    [ "$new" = "$Z" ] && { echo "PROTECTED: deleting main is forbidden"; exit 1; }
+    [ "$old" != "$Z" ] && ! git merge-base --is-ancestor "$old" "$new" && { echo "PROTECTED: force-push to main is forbidden"; exit 1; }
+    [ "$old" = "$Z" ] && exit 0   # initial bootstrap only
+    parents=$(git rev-list --parents -n1 "$new" | wc -w)
+    if [ "$parents" -lt 3 ]; then echo "PROTECTED: main accepts only merge commits (PR from release/*). Direct commits rejected."; exit 1; fi
+    p2=$(git rev-parse "$new^2")
+    if ! git branch --contains "$p2" 2>/dev/null | grep -q "release/"; then echo "PROTECTED: merge source must be a release/* branch"; exit 1; fi
+    tmp=$(mktemp -d); git archive "$new" data/practice-data.csv | tar -x -C "$tmp"
+    git show "$new:scripts/validate_data.py" > "$tmp/v.py"
+    if ! python3 "$tmp/v.py" "$tmp/data/practice-data.csv" >/dev/null; then echo "PROTECTED: required check 'validate-data' failed on release content"; exit 1; fi
+    echo "OK: release merge accepted on main"; exit 0 ;;
+  refs/heads/develop)
+    [ "$new" = "$Z" ] && { echo "PROTECTED: deleting develop is forbidden"; exit 1; }
+    exit 0 ;;
+  refs/heads/release/*)
+    exit 0 ;;
+esac
+exit 0

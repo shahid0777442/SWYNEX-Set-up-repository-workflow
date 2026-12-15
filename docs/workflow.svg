@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" font-family="Arial,sans-serif" font-size="13">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+<marker id="r" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c0392b"/></marker></defs>
+<rect width="900" height="430" fill="#fff"/>
+<text x="450" y="26" text-anchor="middle" font-size="17" font-weight="bold">Branch workflow and protected release path</text>
+<g stroke="#333" stroke-width="1.5" fill="#eaf2fb">
+<rect x="20" y="70" width="130" height="50" rx="6"/><rect x="200" y="70" width="130" height="50" rx="6"/>
+<rect x="380" y="70" width="130" height="50" rx="6"/><rect x="560" y="70" width="140" height="50" rx="6" fill="#d5f5e3" stroke="#1e8449" stroke-width="3"/>
+<rect x="750" y="70" width="130" height="50" rx="6" fill="#fcf3cf"/><rect x="560" y="190" width="140" height="44" rx="6" fill="#fdebd0"/></g>
+<g text-anchor="middle"><text x="85" y="100">feature/*</text><text x="265" y="100">develop</text><text x="445" y="100">release/x.y</text>
+<text x="630" y="92" font-weight="bold">main</text><text x="630" y="110" font-size="11">PROTECTED</text><text x="815" y="100">tag vX.Y.Z</text><text x="630" y="216">hotfix/*</text></g>
+<g stroke="#333" stroke-width="1.5" marker-end="url(#a)"><line x1="150" y1="95" x2="198" y2="95"/><line x1="330" y1="95" x2="378" y2="95"/><line x1="510" y1="95" x2="558" y2="95"/><line x1="700" y1="95" x2="748" y2="95"/><line x1="630" y1="190" x2="630" y2="122"/></g>
+<g font-size="11" text-anchor="middle" fill="#333"><text x="175" y="64">PR + CI + review</text><text x="355" y="64">cut release</text><text x="535" y="64">PR + checks</text><text x="725" y="64">release</text><text x="672" y="160">PR (+ back-merge)</text></g>
+<rect x="470" y="300" width="230" height="44" rx="6" fill="#fadbd8" stroke="#c0392b" stroke-width="2"/>
+<text x="585" y="320" text-anchor="middle" fill="#922b21">Direct push / force-push / delete</text><text x="585" y="336" text-anchor="middle" fill="#922b21" font-weight="bold">REJECTED</text>
+<path d="M600,300 L625,124" stroke="#c0392b" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#r)" fill="none"/>
+<text x="20" y="300" font-weight="bold">Original-to-output flow</text>
+<g stroke="#333" fill="#f4ecf7"><rect x="20" y="315" width="130" height="44" rx="6"/><rect x="180" y="315" width="130" height="44" rx="6"/><rect x="20" y="375" width="290" height="44" rx="6"/></g>
+<g text-anchor="middle"><text x="85" y="342">practice-data.csv</text><text x="245" y="342">validate_data.py</text><text x="165" y="402" font-size="12">validated-data.csv + release-manifest.json</text></g>
+<g stroke="#333" stroke-width="1.5" marker-end="url(#a)"><line x1="150" y1="337" x2="178" y2="337"/><line x1="245" y1="359" x2="245" y2="373"/></g>
+<text x="330" y="337" font-size="11" fill="#555">Gate on main: merge commit from release/* + validate-data passes</text>
+</svg>
